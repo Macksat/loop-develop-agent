@@ -1,0 +1,24 @@
+name: CI
+
+# Runs the same mandatory verification groups the Test Agent runs during a
+# Loop Engineering run: pytest, ruff, pyright. Keeps the allowlist in
+# .loop-engineering.yml honest — if this fails, the skill's Test Agent would
+# also fail.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v3
+      - name: pytest
+        run: uv run --with pytest --with PyYAML python3 -m pytest -q
+      - name: ruff
+        run: uv run --with ruff ruff check tools/loop_engineering tests
+      - name: pyright
+        run: uv run --with pyright pyright tools/loop_engineering

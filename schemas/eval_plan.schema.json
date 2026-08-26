@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/macksat/loop-develop-agent/schemas/eval_plan.schema.json",
+  "title": "Loop Engineering Eval Plan",
+  "type": "object",
+  "required": ["run_id", "target_issue", "policy", "cases", "uncovered_requirements", "implementation_tasks"],
+  "properties": {
+    "run_id": {"type": "string", "minLength": 1},
+    "target_issue": {"type": "integer", "minimum": 1},
+    "policy": {"type": "string", "enum": ["draft", "enforced"]},
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "level", "requirement", "fixture", "harness", "expected_result", "exit_semantics", "owner"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "level": {"type": "string", "enum": ["unit", "integration", "end-to-end", "review"]},
+          "requirement": {"type": "string", "minLength": 1},
+          "fixture": {"type": "string"},
+          "harness": {"type": "string", "minLength": 1},
+          "expected_result": {"type": "string", "minLength": 1},
+          "exit_semantics": {"type": "string", "minLength": 1},
+          "owner": {"type": "string", "minLength": 1}
+        },
+        "additionalProperties": false
+      }
+    },
+    "uncovered_requirements": {"type": "array", "items": {"type": "string"}},
+    "implementation_tasks": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": false
+}

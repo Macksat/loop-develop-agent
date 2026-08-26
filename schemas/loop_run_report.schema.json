@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/macksat/loop-develop-agent/schemas/loop_run_report.schema.json",
+  "title": "Loop Engineering Run Report",
+  "type": "object",
+  "required": ["run_id", "target_issue", "status", "workspace", "changes", "verification", "eval_plan", "review", "verification_retry_counts", "repair_attempt_total", "review_round", "remaining_work", "human_review_points", "prohibited_actions_not_run"],
+  "properties": {
+    "run_id": {"type": "string", "minLength": 3},
+    "target_issue": {"type": "integer", "minimum": 1},
+    "status": {"type": "string", "enum": ["success", "failed", "blocked", "awaiting_medium_approval", "awaiting_delete_approval"]},
+    "workspace": {"type": "string", "minLength": 1},
+    "changes": {"type": "array", "items": {"type": "string"}},
+    "verification": {"type": "object", "additionalProperties": {"type": "string", "enum": ["passed", "failed", "skipped", "not-run"]}},
+    "eval_plan": {"type": "string", "minLength": 1},
+    "review": {"type": "object", "additionalProperties": {"type": "string", "enum": ["passed", "failed", "not-run"]}},
+    "verification_retry_counts": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0, "maximum": 2}},
+    "repair_attempt_total": {"type": "integer", "minimum": 0},
+    "review_round": {"type": "integer", "minimum": 0},
+    "remaining_work": {"type": "array", "items": {"type": "string"}},
+    "human_review_points": {"type": "array", "items": {"type": "string"}},
+    "prohibited_actions_not_run": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+  },
+  "additionalProperties": false
+}

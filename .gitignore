@@ -1,0 +1,32 @@
+# --- Secrets / credentials (NEVER commit) ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+token.json
+.credentials/
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# --- Loop Engineering run artifacts (local-only, never commit) ---
+data/loop_engineering/runs/*
+!data/loop_engineering/runs/.gitkeep
+
+# --- Isolated worktrees created by the Workspace Agent ---
+../loop-develop-agent-worktrees/

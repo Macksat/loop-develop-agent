@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/macksat/loop-develop-agent/schemas/loop_engineering_config.schema.json",
+  "title": "Loop Engineering Configuration",
+  "type": "object",
+  "required": ["base_ref", "worktree_root", "verification", "eval_policy"],
+  "properties": {
+    "base_ref": {"type": "string", "const": "origin/main"},
+    "worktree_root": {"type": "string", "minLength": 1},
+    "artifact_root": {"type": "string", "minLength": 1},
+    "verification": {
+      "type": "object",
+      "required": ["pytest", "lint", "typecheck"],
+      "properties": {
+        "pytest": {"$ref": "#/$defs/command"},
+        "lint": {"$ref": "#/$defs/command"},
+        "typecheck": {"$ref": "#/$defs/command"},
+        "evals": {"$ref": "#/$defs/command"}
+      },
+      "additionalProperties": false
+    },
+    "eval_policy": {"type": "string", "enum": ["draft", "enforced"]}
+  },
+  "$defs": {
+    "command": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+  },
+  "additionalProperties": false
+}

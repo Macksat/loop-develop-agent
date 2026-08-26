@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/macksat/loop-develop-agent/schemas/loop_run_state.schema.json",
+  "title": "Loop Engineering Run State",
+  "type": "object",
+  "required": ["version", "run_id", "target_issue", "risk_level", "status", "base_ref", "branch", "workspace_path", "required_verification_groups", "mechanical_retry_limit", "pending_verification_repair_group", "implementation_revision", "verification_results", "verification_retry_counts", "repair_attempt_total", "review_round", "review_results", "history", "operations", "medium_risk_approved", "deletion_paths", "approved_delete_paths", "knowledge_synced"],
+  "properties": {
+    "version": {"type": "integer", "const": 2},
+    "run_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{2,127}$"},
+    "target_issue": {"type": "integer", "minimum": 1},
+    "risk_level": {"type": "string", "enum": ["low", "medium", "high"]},
+    "status": {"type": "string", "enum": ["intake", "issue_created_or_appended", "design", "eval_plan", "risk_recheck", "awaiting_medium_approval", "workspace", "implementation", "verify", "review", "awaiting_delete_approval", "pr", "success", "failed", "blocked"]},
+    "base_ref": {"type": "string", "const": "origin/main"},
+    "branch": {"type": "string", "minLength": 1},
+    "workspace_path": {"type": "string", "minLength": 1},
+    "required_verification_groups": {"type": "array", "minItems": 3, "uniqueItems": true, "items": {"type": "string", "enum": ["pytest", "lint", "typecheck", "evals"]}},
+    "mechanical_retry_limit": {"type": "integer", "minimum": 0, "maximum": 2},
+    "pending_verification_repair_group": {"type": "string"},
+    "implementation_revision": {"type": "integer", "minimum": 0},
+    "verification_results": {"type": "object", "additionalProperties": {"type": "object", "required": ["revision", "status"], "properties": {"revision": {"type": "integer", "minimum": 1}, "status": {"type": "string", "enum": ["passed", "failed"]}}, "additionalProperties": false}},
+    "verification_retry_counts": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0, "maximum": 2}},
+    "repair_attempt_total": {"type": "integer", "minimum": 0},
+    "review_round": {"type": "integer", "minimum": 0},
+    "review_results": {"type": "object", "additionalProperties": {"type": "object", "required": ["revision", "blocking_finding_ids"], "properties": {"revision": {"type": "integer", "minimum": 1}, "blocking_finding_ids": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}}}, "additionalProperties": false}},
+    "history": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["from", "to", "at"], "properties": {"from": {"type": ["string", "null"]}, "to": {"type": "string"}, "at": {"type": "string", "format": "date-time"}, "reason": {"type": "string"}}, "additionalProperties": false}},
+    "operations": {"type": "object", "additionalProperties": {"type": "object", "required": ["key", "result"], "properties": {"key": {"type": "string", "minLength": 1}, "result": {}, "recorded_at": {"type": "string", "format": "date-time"}}, "additionalProperties": false}}
+    ,"medium_risk_approved": {"type": "boolean"}
+    ,"deletion_paths": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+    ,"approved_delete_paths": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+    ,"knowledge_synced": {"type": "boolean"}
+  },
+  "additionalProperties": false
+}

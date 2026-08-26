@@ -1,0 +1,32 @@
+name: "Task"
+description: "A unit of work the loop-engineering skill can pick up."
+title: "[task] "
+labels: ["type:task", "status:needs-triage"]
+body:
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: What is the current situation? Why does this matter?
+    validations:
+      required: true
+  - type: input
+    id: goal
+    attributes:
+      label: Goal
+    validations:
+      required: true
+  - type: input
+    id: next_action
+    attributes:
+      label: Next action
+      description: The smallest next step. If unclear, write "clarify goal".
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance_criteria
+    attributes:
+      label: Acceptance criteria
+      description: One item per line. The Design Agent copies these into the delegation contract.
+    validations:
+      required: false

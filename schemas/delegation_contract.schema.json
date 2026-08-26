@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/macksat/loop-develop-agent/schemas/delegation_contract.schema.json",
+  "title": "Loop Engineering Delegation Contract",
+  "type": "object",
+  "required": ["run_id", "target_issue", "purpose", "scope", "out_of_scope", "prohibited_actions", "acceptance_criteria", "verification_groups", "retry_limit", "report_format", "human_review_points", "allowed_paths", "base_ref", "workspace_path"],
+  "properties": {
+    "run_id": {"type": "string", "minLength": 1},
+    "target_issue": {"type": "integer", "minimum": 1},
+    "purpose": {"type": "string", "minLength": 1},
+    "scope": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "out_of_scope": {"type": "array", "items": {"type": "string"}},
+    "prohibited_actions": {"type": "array", "items": {"type": "string"}},
+    "acceptance_criteria": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "verification_groups": {"type": "array", "items": {"type": "string"}},
+    "retry_limit": {"type": "integer", "minimum": 0, "maximum": 2},
+    "report_format": {"type": "string", "minLength": 1},
+    "human_review_points": {"type": "array", "items": {"type": "string"}},
+    "allowed_paths": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "base_ref": {"type": "string", "const": "origin/main"},
+    "workspace_path": {"type": "string", "minLength": 1}
+  },
+  "additionalProperties": false
+}
