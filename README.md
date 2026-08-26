@@ -41,28 +41,33 @@ Claude Code または Codex を起動し、こう言うだけ:
 
 ## フロー
 
-```text
-自然言語 / 既存Issue
-  └─ Intake Agent ──▶ candidate.json
-       └─ Risk/Dedupe + Issue Agent ──▶ risk_decision.json / issue_result.json (GitHub MCP)
-            └─ Design Agent ──▶ delegation_contract.json + SDT 更新案
-                 └─ Evals Agent ──▶ eval_plan.json
-                      └─ risk 再評価
-                           low ──────────┐
-                           medium ─▶ approve_medium_risk 待ち ─┐
-                                                                ▼
-                                                     Workspace Agent(隔離 worktree)
-                                                                │
-                                                     Implementation Agent
-                                                       │ (削除検知) → approve_delete 待ち
-                                                                ▼
-                                        Test Agent(pytest/lint/typecheck, group毎に連続2回まで自動修正)
-                                                                ▼
-                                Review Agent(quality/security/requirements, blocking finding が消えるまで反復)
-                                                                ▼
-                                              PR Agent(gh で commit/push/PR作成。mergeはしない)
-                                                                ▼
-                                     Report Agent(terminal report + Issue comment + 任意の知識同期フック)
+```mermaid
+flowchart TD
+    Input["自然言語の要求 / 既存 GitHub Issue"] --> Intake["Intake Agent<br/>candidate.json"]
+    Intake --> IssueAgent["Risk/Dedupe + Issue Agent<br/>risk_decision.json / issue_result.json<br/>(GitHub MCP)"]
+    IssueAgent --> Design["Design Agent<br/>delegation_contract.json + SDT更新案"]
+    Design --> Evals["Evals Agent<br/>eval_plan.json"]
+    Evals --> RiskGate{risk 再評価}
+
+    RiskGate -->|high| Blocked["blocked<br/>起票・実装せず理由を報告"]
+    RiskGate -->|low| Workspace
+    RiskGate -->|medium| MediumWait["awaiting_medium_approval<br/>approve_medium_risk 待ち"]
+    MediumWait -->|承認| Workspace["Workspace Agent<br/>隔離 worktree"]
+
+    Workspace --> Impl["Implementation Agent"]
+    Impl -->|既存ファイル削除を検知| DeleteWait["awaiting_delete_approval<br/>approve_delete 待ち"]
+    DeleteWait -->|承認| Test
+    Impl -->|削除なし| Test["Test Agent<br/>pytest / lint / typecheck"]
+
+    Test -->|group失敗、連続2回まで| Impl
+    Test -->|group失敗、3回連続| Failed["failed"]
+    Test -->|全group pass| Review["Review Agent<br/>quality / security / requirements<br/>(独立3pass)"]
+
+    Review -->|blocking finding あり、回数無制限| Impl
+    Review -->|3pass clear| PR["PR Agent<br/>gh で commit/push/PR作成<br/>(mergeはしない)"]
+
+    PR --> Report["Report Agent<br/>terminal report + Issue comment<br/>+ 任意の知識同期フック"]
+    Report --> Success["success"]
 ```
 
 ## リポジトリ構成
