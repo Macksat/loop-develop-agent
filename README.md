@@ -41,33 +41,52 @@ Claude Code または Codex を起動し、こう言うだけ:
 
 ## フロー
 
+要求を役割ごとの成果物へ変換し、実装・検証・レビューを回します。機械検証の修正回数には上限があり、独立レビューは blocking finding が解消するまで繰り返します。
+
 ```mermaid
 flowchart TD
-    Input["自然言語の要求 / 既存 GitHub Issue"] --> Intake["Intake Agent<br/>candidate.json"]
-    Intake --> IssueAgent["Risk/Dedupe + Issue Agent<br/>risk_decision.json / issue_result.json<br/>(GitHub MCP)"]
-    IssueAgent --> Design["Design Agent<br/>delegation_contract.json + SDT更新案"]
-    Design --> Evals["Evals Agent<br/>eval_plan.json"]
-    Evals --> RiskGate{risk 再評価}
+    Input["自然言語の要求 / 既存 GitHub Issue"]
+    Intake["要求を整理"]
+    Risk{"リスク・重複を確認"}
+    Blocked["停止・理由を報告"]
+    Issue["Issue 作成 / 既存 Issue に接続"]
+    Design["設計・役割分担・成果物の契約を作成"]
+    Evals["検証計画を作成"]
+    Gate{"実装前にリスクを再評価"}
+    Approval["人間の承認を待つ"]
+    Workspace["隔離 worktree を準備"]
+    Impl["実装・修正"]
+    Delete{"既存ファイルの削除あり？"}
+    DeleteApproval["削除の承認を待つ"]
+    Test["機械検証<br/>テスト / lint / 型チェック"]
+    TestResult{"検証結果"}
+    Failed["停止・失敗を報告"]
+    Review["独立した3観点のレビュー<br/>品質 / セキュリティ / 要求適合"]
+    Findings{"blocking finding あり？"}
+    PR["commit・push・PR 作成"]
+    Report["結果報告・Issue に記録"]
+    Merge["人間がマージを判断"]
 
-    RiskGate -->|high| Blocked["blocked<br/>起票・実装せず理由を報告"]
-    RiskGate -->|low| Workspace
-    RiskGate -->|medium| MediumWait["awaiting_medium_approval<br/>approve_medium_risk 待ち"]
-    MediumWait -->|承認| Workspace["Workspace Agent<br/>隔離 worktree"]
-
-    Workspace --> Impl["Implementation Agent"]
-    Impl -->|既存ファイル削除を検知| DeleteWait["awaiting_delete_approval<br/>approve_delete 待ち"]
-    DeleteWait -->|承認| Test
-    Impl -->|削除なし| Test["Test Agent<br/>pytest / lint / typecheck"]
-
-    Test -->|group失敗、連続2回まで| Impl
-    Test -->|group失敗、3回連続| Failed["failed"]
-    Test -->|全group pass| Review["Review Agent<br/>quality / security / requirements<br/>(独立3pass)"]
-
-    Review -->|blocking finding あり、回数無制限| Impl
-    Review -->|3pass clear| PR["PR Agent<br/>gh で commit/push/PR作成<br/>(mergeはしない)"]
-
-    PR --> Report["Report Agent<br/>terminal report + Issue comment<br/>+ 任意の知識同期フック"]
-    Report --> Success["success"]
+    Input --> Intake --> Risk
+    Risk -->|high| Blocked
+    Risk -->|low / medium| Issue
+    Issue --> Design --> Evals --> Gate
+    Gate -->|high| Blocked
+    Gate -->|medium| Approval
+    Gate -->|low| Workspace
+    Approval -->|承認| Workspace
+    Workspace --> Impl --> Delete
+    Delete -->|なし| Test
+    Delete -->|あり| DeleteApproval
+    DeleteApproval -->|承認| Test
+    Test --> TestResult
+    TestResult -->|失敗・同一グループで連続2回まで| Impl
+    TestResult -->|同一グループで3回連続失敗| Failed
+    TestResult -->|すべて成功| Review
+    Review --> Findings
+    Findings -->|あり・回数制限なしで修正| Impl
+    Findings -->|なし| PR
+    PR --> Report --> Merge
 ```
 
 ## リポジトリ構成
